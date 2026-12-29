@@ -1,0 +1,72 @@
+// Mesures du modèle « Nordet ». Non exécutées : aucun fichier .pbix n'est fourni.
+// Une mesure par bloc, à créer dans Power BI Desktop. Voir docs/powerbi.md pour les relations.
+
+// --- Activité ---
+Nb transactions = COUNTROWS ( fct_transaction )
+
+Entrées = CALCULATE ( SUM ( fct_transaction[amount_cad] ), fct_transaction[direction] = "entree" )
+
+Sorties = -CALCULATE ( SUM ( fct_transaction[amount_cad] ), fct_transaction[direction] = "sortie" )
+
+Flux net = SUM ( fct_transaction[amount_cad] )
+
+Sorties mois précédent = CALCULATE ( [Sorties], DATEADD ( dim_date[date_day], -1, MONTH ) )
+
+Variation mensuelle des sorties = DIVIDE ( [Sorties] - [Sorties mois précédent], [Sorties mois précédent] )
+
+Sorties année précédente = CALCULATE ( [Sorties], SAMEPERIODLASTYEAR ( dim_date[date_day] ) )
+
+Variation annuelle des sorties = DIVIDE ( [Sorties] - [Sorties année précédente], [Sorties année précédente] )
+
+Flux net moyen 3 mois =
+AVERAGEX (
+    DATESINPERIOD ( dim_date[date_day], MAX ( dim_date[date_day] ), -3, MONTH ),
+    [Flux net]
+) * 30.4
+
+Clients actifs = DISTINCTCOUNT ( fct_transaction[client_id] )
+
+Sorties par client actif = DIVIDE ( [Sorties], [Clients actifs] )
+
+// --- Prêts (mesures semi-additives : on prend le dernier mois de la période) ---
+Dernier mois de prêts = CALCULATE ( MAX ( fct_loan_monthly[snapshot_month] ) )
+
+Encours =
+VAR Mois = [Dernier mois de prêts]
+RETURN CALCULATE ( SUM ( fct_loan_monthly[balance] ), fct_loan_monthly[snapshot_month] = Mois )
+
+Encours 90 jours et plus =
+CALCULATE ( [Encours], fct_loan_monthly[loan_stage] = "defaut" )
+
+Ratio de prêts en défaut = DIVIDE ( [Encours 90 jours et plus], [Encours] )
+
+Revenu d'intérêts = SUM ( fct_loan_monthly[interest_income] )
+
+Coût de financement = SUM ( fct_loan_monthly[funding_cost] )
+
+Marge d'intérêt = [Revenu d'intérêts] - [Coût de financement]
+
+// PD par cote de la version du client, LGD par produit : mêmes hypothèses que dbt_project.yml.
+Perte attendue =
+VAR Mois = [Dernier mois de prêts]
+RETURN
+    SUMX (
+        FILTER ( fct_loan_monthly, fct_loan_monthly[snapshot_month] = Mois ),
+        VAR Cote = RELATED ( dim_client[risk_rating] )
+        VAR PD =
+            SWITCH (
+                TRUE (),
+                fct_loan_monthly[days_past_due] >= 90, 1,
+                fct_loan_monthly[days_past_due] >= 30, 0.25,
+                SWITCH ( Cote, "A", 0.005, "B", 0.012, "C", 0.030, "D", 0.075, "E", 0.160 )
+            )
+        VAR LGD = SWITCH ( fct_loan_monthly[product], "hypotheque", 0.15, "auto", 0.40, "personnel", 0.70 )
+        RETURN PD * LGD * fct_loan_monthly[balance]
+    )
+
+// --- Prévision ---
+Transactions prévues = SUM ( forecast_daily_volume[forecast] )
+
+Borne basse prévision = SUM ( forecast_daily_volume[low_80] )
+
+Borne haute prévision = SUM ( forecast_daily_volume[high_80] )
