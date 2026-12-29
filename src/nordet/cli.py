@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import shutil
 import time
 from collections.abc import Sequence
 
@@ -64,6 +65,10 @@ def run_all(paths: Paths, offline: bool) -> None:
     from nordet import analytics_run
 
     started = time.monotonic()
+    # A full run starts from an empty lakehouse, so its reports describe first-time loads.
+    # (Replaying batches on existing tables is what ``nordet lake`` does.)
+    for layer in ("bronze", "silver", "gold"):
+        shutil.rmtree(paths.lakehouse / layer, ignore_errors=True)
     source = generate(paths, offline)
     _log(f"landing zone generated (rates: {source})", started)
     lake_steps(paths, [b.batch_id for b in BATCHES], (*LAKE_STEPS, "export"), catalog=None)
