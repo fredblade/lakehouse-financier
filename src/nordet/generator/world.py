@@ -128,6 +128,24 @@ def _is_payday(day: date) -> bool:
     return day.day == 15 or (day + timedelta(1)).day == 1
 
 
+def _schedule(rng: random.Random) -> dict:
+    """Recurring dates of one account. Pay cycles differ, so salaries do not all land the same day."""
+    semi_monthly = rng.random() < 0.2
+    return {
+        # None: paid on the 15th and the last day; otherwise every other Wednesday, Thursday or Friday.
+        "pay_cycle": None if semi_monthly else (rng.choice((2, 3, 4)), rng.randint(0, 1)),
+        "housing_day": rng.randint(1, 28),
+        "savings_day": rng.randint(1, 28),
+    }
+
+
+def _is_pay_date(day: date, cycle: tuple[int, int] | None) -> bool:
+    if cycle is None:
+        return _is_payday(day)
+    weekday, parity = cycle
+    return day.weekday() == weekday and (day.toordinal() // 7) % 2 == parity
+
+
 def _make_transactions(
     rng: random.Random, accounts: list[dict], profiles: dict[str, dict], per_account_day: float
 ) -> list[dict]:
@@ -150,6 +168,8 @@ def _make_transactions(
             }
         )
 
+    schedules = {a["account_id"]: _schedule(rng) for a in accounts if a["account_type"] == "cheques"}
+
     for day in _day_range(HISTORY_START, HISTORY_END):
         intensity = _day_intensity(day)
         payday = _is_payday(day)
@@ -157,9 +177,15 @@ def _make_transactions(
             profile = profiles[account["client_id"]]
             if day < profile["joined"] or (profile["churned"] and day > profile["churned"]):
                 continue
-            if payday and account["account_type"] == "cheques":
+            if account["account_type"] == "cheques":
+                schedule = schedules[account["account_id"]]
                 scale = {"particulier": 1.0, "professionnel": 1.8, "entreprise": 3.5}[profile["segment"]]
-                emit(day, account, "salaire", scale)
+                if _is_pay_date(day, schedule["pay_cycle"]):
+                    emit(day, account, "salaire", scale)
+                if day.day == schedule["housing_day"]:
+                    emit(day, account, "logement", scale)
+                if day.day == schedule["savings_day"]:
+                    emit(day, account, "virement_sortant", 3.5 * scale)
             rate = per_account_day * profile["activity"] * intensity * (1.35 if payday else 1.0)
             if account["account_type"] == "epargne":
                 rate *= 0.08
@@ -242,7 +268,7 @@ def _make_loans(rng: random.Random, profiles: dict[str, dict]) -> tuple[list[dic
     return loans, snapshots
 
 
-def build_world(seed: int = 42, n_clients: int = 2500, per_account_day: float = 0.11) -> World:
+def build_world(seed: int = 42, n_clients: int = 2500, per_account_day: float = 0.09) -> World:
     rng = random.Random(seed)
     clients, profiles = _make_clients(rng, n_clients)
     accounts = _make_accounts(rng, profiles)

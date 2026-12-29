@@ -44,6 +44,7 @@ CATEGORIES = {
     "frais": (3, 9.5, -1, ("systeme",)),
     "salaire": (0, 1650.0, 1, ("depot_direct",)),
     "virement_entrant": (4, 260.0, 1, ("web", "mobile")),
+    "logement": (0, 1350.0, -1, ("prelevement",)),
 }
 
 # Québec statutory holidays inside the simulated period (lower card activity).
