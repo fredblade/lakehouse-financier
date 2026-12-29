@@ -1,0 +1,34 @@
+name: nordet
+version: "1.0.0"
+profile: nordet
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+
+models:
+  nordet:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +materialized: table
+      core:
+        +schema: core
+      analytics:
+        +schema: analytics
+
+seeds:
+  nordet:
+    +schema: core
+
+vars:
+  # Risk assumptions (illustrative, not calibrated on real data).
+  pd_by_rating: {"A": 0.005, "B": 0.012, "C": 0.030, "D": 0.075, "E": 0.160}
+  lgd_by_product: {"hypotheque": 0.15, "auto": 0.40, "personnel": 0.70}
+  pd_watch: 0.25
+  interchange_rate: 0.012
+  # First and last day of the calendar dimension.
+  calendar_start: "2022-01-01"
+  calendar_end: "2026-12-31"

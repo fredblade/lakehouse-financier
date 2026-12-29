@@ -1,0 +1,23 @@
+nordet:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('NORDET_DUCKDB', '../data/warehouse/nordet.duckdb') }}"
+      threads: 4
+      settings:
+        TimeZone: UTC
+
+    # Not run yet: needs a Snowflake account (see snowflake/README.md).
+    # Key-pair authentication for a service user; no password is stored anywhere.
+    snowflake:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT', 'not_configured') }}"
+      user: "{{ env_var('SNOWFLAKE_USER', 'not_configured') }}"
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH', 'not_configured') }}"
+      private_key_passphrase: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PASSPHRASE', '') }}"
+      role: NORDET_TRANSFORMER
+      warehouse: NORDET_TRANSFORM_WH
+      database: NORDET
+      schema: ANALYTICS
+      threads: 4
