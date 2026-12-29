@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NORDET_OFFLINE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: pip install -r requirements-dev.txt
+      - run: pip install --no-deps -e .
+      - name: Lint Python, dbt and Snowflake SQL
+        run: DBT_PROFILES_DIR="$PWD/dbt" sh scripts/lint.sh
+      - name: Tests (pipeline, dbt build, exports)
+        run: pytest -q
+      - name: Build the wheel used by the Databricks job
+        run: pip wheel . --no-deps --wheel-dir dist
+      - name: One full run
+        run: nordet all --offline
+        env:
+          NORDET_DBT_DIR: ${{ github.workspace }}/dbt
+          NORDET_DATA_DIR: ${{ github.workspace }}/data
