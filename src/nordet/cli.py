@@ -24,14 +24,20 @@ def generate(paths: Paths, offline: bool) -> str:
     return boc.write_landing(paths.landing, offline=offline or None)
 
 
-def lake_steps(paths: Paths, batch_ids: Sequence[str], steps: Sequence[str], catalog: str | None) -> None:
+def lake_steps(
+    paths: Paths,
+    batch_ids: Sequence[str],
+    steps: Sequence[str],
+    catalog: str | None,
+    schema_prefix: str = "",
+) -> None:
     from nordet.pipeline import bronze, gold, report, silver
     from nordet.spark import get_spark
     from nordet.storage import Lakehouse
 
     spark = get_spark()
     if catalog:
-        lake = Lakehouse(spark, catalog=catalog)
+        lake = Lakehouse(spark, catalog=catalog, schema_prefix=schema_prefix)
     else:
         lake = Lakehouse(spark, root=paths.lakehouse.as_posix())
     landing, started = paths.landing.as_posix(), time.monotonic()
@@ -74,6 +80,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--batch", default="all", help="batch id (B000..B005) or 'all'")
     parser.add_argument("--data-root", help="data folder; a Unity Catalog volume on Databricks")
     parser.add_argument("--catalog", help="write managed tables in this catalog instead of folders")
+    parser.add_argument("--schema-prefix", default="", help="prefix for the bronze/silver/gold schemas")
     parser.add_argument("--offline", action="store_true", help="do not call the Bank of Canada API")
     return parser
 
@@ -94,7 +101,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         generate(paths, args.offline)
     elif args.command in (*LAKE_STEPS, "export", "lake"):
         steps = (*LAKE_STEPS, "export") if args.command == "lake" else (args.command,)
-        lake_steps(paths, batch_ids, steps, args.catalog)
+        lake_steps(paths, batch_ids, steps, args.catalog, args.schema_prefix)
     else:
         from nordet import analytics_run
 
