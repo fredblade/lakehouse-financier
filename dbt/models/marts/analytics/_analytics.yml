@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: mart_monthly_cashflow
+    columns:
+      - name: month_start
+        data_tests: [not_null]
+  - name: mart_daily_volume
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+  - name: mart_portfolio_risk
+    columns:
+      - name: expected_loss_cad
+        data_tests: [not_null]
+  - name: mart_client_profitability
+    columns:
+      - name: client_id
+        data_tests: [unique, not_null]
