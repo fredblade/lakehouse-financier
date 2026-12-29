@@ -1,0 +1,10 @@
+name: lakehouse-financier
+
+services:
+  pipeline:
+    build: .
+    image: lakehouse-financier:local
+    volumes:
+      - .:/app
+    environment:
+      NORDET_DATA_DIR: /app/data

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nordet-lakehouse"
+version = "1.0.0"
+description = "Financial lakehouse case study: PySpark/Delta medallion pipeline, dbt warehouse, forecasting and reporting."
+readme = "README.md"
+requires-python = ">=3.10"
+# The pipeline itself only needs what a Databricks cluster already provides (PySpark and Delta).
+dependencies = []
+
+[project.scripts]
+nordet = "nordet.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+nordet = ["data/*.json"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+filterwarnings = ["ignore::DeprecationWarning"]
