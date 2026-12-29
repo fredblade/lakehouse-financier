@@ -3,7 +3,7 @@ nordet:
   outputs:
     dev:
       type: duckdb
-      path: "{{ env_var('NORDET_DUCKDB', '../data/warehouse/nordet.duckdb') }}"
+      path: "{{ env_var('NORDET_DUCKDB', 'data/warehouse/nordet.duckdb') }}"
       threads: 4
       settings:
         TimeZone: UTC
