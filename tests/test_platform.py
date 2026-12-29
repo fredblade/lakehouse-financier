@@ -24,8 +24,14 @@ def test_every_loaded_transaction_reaches_the_fact_table(platform):
 
 
 def test_marts_are_populated(platform):
-    for mart in ("mart_monthly_cashflow", "mart_cohort_retention", "mart_loan_vintage",
-                 "mart_portfolio_risk", "mart_client_profitability", "mart_daily_volume"):
+    for mart in (
+        "mart_monthly_cashflow",
+        "mart_cohort_retention",
+        "mart_loan_vintage",
+        "mart_portfolio_risk",
+        "mart_client_profitability",
+        "mart_daily_volume",
+    ):
         assert _query(platform, f"select count(*) from analytics.{mart}")[0][0] > 0, mart
 
 
@@ -56,7 +62,13 @@ def test_dax_measures_only_use_exported_columns(platform):
 def test_excel_report_has_sheets_and_native_charts(platform):
     book = openpyxl.load_workbook(platform["paths"].reports / "rapport_gestion.xlsx")
     assert book.sheetnames == [
-        "Sommaire", "Flux mensuels", "Risque", "Rentabilité", "Cohortes", "Prévision", "Qualité",
+        "Sommaire",
+        "Flux mensuels",
+        "Risque",
+        "Rentabilité",
+        "Cohortes",
+        "Prévision",
+        "Qualité",
     ]
     assert book["Sommaire"]["B3"].value.startswith("=SUM(")
     total = sum(row[1].value for row in book["Flux mensuels"].iter_rows(min_row=2))

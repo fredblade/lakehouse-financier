@@ -27,7 +27,12 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "RUF"]
-ignore = ["RUF001", "RUF002", "RUF003"]
+# RUF00x: French text uses typographic characters. SIM905: long name lists read better as one string.
+ignore = ["RUF001", "RUF002", "RUF003", "SIM905"]
+
+[tool.ruff.lint.per-file-ignores]
+# Databricks provides dbutils, spark and display; imports follow the path setup cell.
+"notebooks/databricks/*.py" = ["F821", "E402"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

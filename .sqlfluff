@@ -2,8 +2,9 @@
 dialect = duckdb
 templater = dbt
 max_line_length = 110
-# Column names mirror the source systems; "date" and similar are deliberate.
-exclude_rules = references.keywords, structure.column_order, layout.long_lines
+# Column names mirror the source systems, so keywords are allowed. RF02/RF03 (qualification inside
+# single-table CTEs), AM03 and AM04 (order direction, "select *" in tests) are style choices here.
+exclude_rules = references.keywords, structure.column_order, layout.long_lines, RF02, RF03, AM03, AM04
 
 [sqlfluff:templater:dbt]
 project_dir = dbt

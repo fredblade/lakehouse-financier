@@ -12,8 +12,15 @@ from pyspark.sql import functions as F
 from nordet.storage import Lakehouse
 
 ATTRIBUTES = (
-    "first_name", "last_name", "email", "birth_date", "city", "region",
-    "segment", "risk_rating", "client_since",
+    "first_name",
+    "last_name",
+    "email",
+    "birth_date",
+    "city",
+    "region",
+    "segment",
+    "risk_rating",
+    "client_since",
 )
 
 

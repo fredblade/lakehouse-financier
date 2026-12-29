@@ -1,4 +1,5 @@
 import csv
+import itertools
 import json
 
 from nordet.config import BATCHES
@@ -12,7 +13,7 @@ def test_same_seed_gives_same_world(small_world):
 
 
 def test_batches_cover_the_period_without_gaps():
-    for previous, current in zip(BATCHES, BATCHES[1:], strict=False):
+    for previous, current in itertools.pairwise(BATCHES):
         assert (current.start - previous.end).days == 1
 
 

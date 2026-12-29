@@ -26,7 +26,10 @@ def _apply(lake, *events):
 
 def _history(lake):
     rows = lake.read("silver", "clients_history").orderBy("valid_from").collect()
-    return [(r["city"], r["valid_from"].month, r["valid_to"] and r["valid_to"].month, r["is_current"]) for r in rows]
+    return [
+        (r["city"], r["valid_from"].month, r["valid_to"] and r["valid_to"].month, r["is_current"])
+        for r in rows
+    ]
 
 
 def test_a_change_closes_the_previous_version(spark, tmp_path):

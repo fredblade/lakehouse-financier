@@ -18,7 +18,7 @@ from nordet.config import Paths
 
 HEADER_FILL = PatternFill("solid", fgColor="1F4E79")
 HEADER_FONT = Font(bold=True, color="FFFFFF")
-MONEY = '# ##0 $;-# ##0 $'
+MONEY = "# ##0 $;-# ##0 $"
 INTEGER = "# ##0"
 PERCENT = "0.0 %"
 
@@ -154,7 +154,12 @@ def build_report(paths: Paths) -> Path:
     _table(
         sheet,
         risk,
-        {"Encours": MONEY, "Encours 90 j+": MONEY, "Perte attendue": MONEY, "Taux de perte attendue": PERCENT},
+        {
+            "Encours": MONEY,
+            "Encours 90 j+": MONEY,
+            "Perte attendue": MONEY,
+            "Taux de perte attendue": PERCENT,
+        },
     )
     _chart(BarChart(), sheet, (5, 5), len(risk), "Perte attendue par produit (CAD)", "A8")
 
@@ -172,9 +177,15 @@ def build_report(paths: Paths) -> Path:
     sheet.conditional_formatting.add(
         area,
         ColorScaleRule(
-            start_type="num", start_value=0.5, start_color="F8CBAD",
-            mid_type="num", mid_value=0.85, mid_color="FFF2CC",
-            end_type="num", end_value=1, end_color="A9D08E",
+            start_type="num",
+            start_value=0.5,
+            start_color="F8CBAD",
+            mid_type="num",
+            mid_value=0.85,
+            mid_color="FFF2CC",
+            end_type="num",
+            end_value=1,
+            end_color="A9D08E",
         ),
     )
 

@@ -19,12 +19,27 @@ from nordet.generator.world import World
 ENTITIES = ("clients", "accounts", "loans", "transactions", "loan_snapshots")
 CSV_FIELDS = {
     "clients": (
-        "client_id", "first_name", "last_name", "email", "birth_date", "city", "region",
-        "segment", "risk_rating", "client_since", "updated_at",
+        "client_id",
+        "first_name",
+        "last_name",
+        "email",
+        "birth_date",
+        "city",
+        "region",
+        "segment",
+        "risk_rating",
+        "client_since",
+        "updated_at",
     ),
     "accounts": ("account_id", "client_id", "account_type", "currency", "opened_date"),
     "loans": (
-        "loan_id", "client_id", "product", "principal", "annual_rate", "term_months", "origination_date",
+        "loan_id",
+        "client_id",
+        "product",
+        "principal",
+        "annual_rate",
+        "term_months",
+        "origination_date",
     ),
     "loan_snapshots": ("loan_id", "snapshot_month", "balance", "days_past_due"),
 }
@@ -63,6 +78,7 @@ def _split(world: World, rng: random.Random) -> tuple[list[dict], list[Counter]]
 
 def _transaction_problems(rng: random.Random, batch: Batch, good: list[dict], number: int):
     """Yield (rule_code, raw_line) pairs: broken copies of real transactions under new ids."""
+
     def broken(**changes) -> str:
         row = dict(sample, transaction_id=f"TX-BAD-{batch.batch_id}-{next(number):06d}")
         row.update(changes)
@@ -78,8 +94,9 @@ def _transaction_problems(rng: random.Random, batch: Batch, good: list[dict], nu
         yield "posted_at_invalid", broken(posted_at=rng.choice(("2026-13-45T99:00:00", "hier", "31/02/2026")))
         yield "account_unknown", broken(account_id=f"AC-9{rng.randint(0, 99999):05d}", posted_at=in_batch)
         yield "currency_unsupported", broken(currency="XXX", posted_at=in_batch)
-        yield "posted_at_future", broken(
-            posted_at=(batch.end + timedelta(days=rng.randint(5, 400))).isoformat() + "T12:00:00"
+        yield (
+            "posted_at_future",
+            broken(posted_at=(batch.end + timedelta(days=rng.randint(5, 400))).isoformat() + "T12:00:00"),
         )
         yield "malformed_record", broken(posted_at=in_batch)[: rng.randint(15, 40)]
         if batch.batch_id != BATCHES[0].batch_id:
@@ -154,7 +171,9 @@ def inject_problems(batches: list[dict], late: list[Counter], seed: int) -> list
                 "start": batch.start.isoformat(),
                 "end": batch.end.isoformat(),
                 "rows": {entity: len(content[entity]) for entity in ENTITIES},
-                "expected_rejections": {entity: dict(sorted(expected[entity].items())) for entity in ENTITIES},
+                "expected_rejections": {
+                    entity: dict(sorted(expected[entity].items())) for entity in ENTITIES
+                },
                 "late_accepted": late[index]["late_accepted"],
             }
         )

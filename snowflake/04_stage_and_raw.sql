@@ -6,8 +6,8 @@ use schema nordet.raw;
 create file format if not exists parquet_format type = parquet;
 
 create stage if not exists gold_stage
-    file_format = parquet_format
-    encryption = (type = 'SNOWFLAKE_SSE');
+    encryption = (type = 'SNOWFLAKE_SSE')
+    file_format = (format_name = 'parquet_format');
 
 create table if not exists clients (
     client_key varchar not null,

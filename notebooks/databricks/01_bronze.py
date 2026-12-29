@@ -22,10 +22,14 @@ from nordet.cli import main
 main(
     [
         "bronze",
-        "--batch", dbutils.widgets.get("batch"),
-        "--catalog", dbutils.widgets.get("catalog"),
-        "--schema-prefix", "nordet_",
-        "--data-root", dbutils.widgets.get("data_root"),
+        "--batch",
+        dbutils.widgets.get("batch"),
+        "--catalog",
+        dbutils.widgets.get("catalog"),
+        "--schema-prefix",
+        "nordet_",
+        "--data-root",
+        dbutils.widgets.get("data_root"),
     ]
 )
 

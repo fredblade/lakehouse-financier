@@ -6,17 +6,17 @@ use warehouse nordet_transform_wh;
 use schema nordet.raw;
 
 remove @gold_stage/clients/;
-put file://data/export/clients/*.parquet @gold_stage/clients/ auto_compress = false overwrite = true;
+put 'file://data/export/clients/*.parquet' @gold_stage/clients/ auto_compress = false overwrite = true;
 remove @gold_stage/accounts/;
-put file://data/export/accounts/*.parquet @gold_stage/accounts/ auto_compress = false overwrite = true;
+put 'file://data/export/accounts/*.parquet' @gold_stage/accounts/ auto_compress = false overwrite = true;
 remove @gold_stage/loans/;
-put file://data/export/loans/*.parquet @gold_stage/loans/ auto_compress = false overwrite = true;
+put 'file://data/export/loans/*.parquet' @gold_stage/loans/ auto_compress = false overwrite = true;
 remove @gold_stage/loan_snapshots/;
-put file://data/export/loan_snapshots/*.parquet @gold_stage/loan_snapshots/ auto_compress = false overwrite = true;
+put 'file://data/export/loan_snapshots/*.parquet' @gold_stage/loan_snapshots/ auto_compress = false overwrite = true;
 remove @gold_stage/transactions/;
-put file://data/export/transactions/*.parquet @gold_stage/transactions/ auto_compress = false overwrite = true;
+put 'file://data/export/transactions/*.parquet' @gold_stage/transactions/ auto_compress = false overwrite = true;
 remove @gold_stage/daily_rates/;
-put file://data/export/daily_rates/*.parquet @gold_stage/daily_rates/ auto_compress = false overwrite = true;
+put 'file://data/export/daily_rates/*.parquet' @gold_stage/daily_rates/ auto_compress = false overwrite = true;
 
 -- DELETE (not TRUNCATE) keeps the reload atomic: readers see the old data until COMMIT.
 begin;
