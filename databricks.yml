@@ -1,0 +1,33 @@
+# Declarative Automation Bundle (formerly Databricks Asset Bundle).
+# Not deployed yet: needs a Databricks workspace. Steps are in docs/deploiement.md.
+bundle:
+  name: nordet_lakehouse
+
+include:
+  - resources/*.yml
+
+artifacts:
+  nordet_wheel:
+    type: whl
+    path: .
+    build: pip wheel . --no-deps --wheel-dir dist
+
+variables:
+  catalog:
+    description: Unity Catalog catalog that receives the schemas. It must already exist.
+    default: main
+  notification_email:
+    description: Address warned when the job fails.
+    default: equipe-donnees@exemple.ca
+
+targets:
+  dev:
+    # Resources are prefixed with the user name and schedules stay paused.
+    mode: development
+    default: true
+    variables:
+      catalog: main
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}

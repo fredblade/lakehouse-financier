@@ -1,0 +1,13 @@
+resources:
+  schemas:
+    files:
+      catalog_name: ${var.catalog}
+      name: nordet_files
+      comment: Landing files, exports and run reports
+
+  volumes:
+    data:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.files.name}
+      name: data
+      volume_type: MANAGED
