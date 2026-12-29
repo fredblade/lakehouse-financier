@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Gold tables exported by the Databricks pipeline, loaded as-is.
+    schema: raw
+    tables:
+      - name: clients
+      - name: accounts
+      - name: loans
+      - name: loan_snapshots
+      - name: transactions
+      - name: daily_rates
