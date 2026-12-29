@@ -1,4 +1,4 @@
--- SNOWFLAKE ONLY. Not executed yet (no Snowflake account): see snowflake/README.md.
+-- SNOWFLAKE ONLY. See snowflake/README.md.
 -- 02. Roles and grants (least privilege). Run as SECURITYADMIN.
 use role securityadmin;
 

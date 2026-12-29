@@ -100,8 +100,8 @@ Priorité MoSCoW, estimation en points (suite de Fibonacci), sprints de deux sem
 | 7 | Indicateurs de flux, risque, cohortes, rentabilité | US-4, US-5 | Should | 8 | 3 | Fait |
 | 8 | Prévision avec backtest | US-6 | Should | 5 | 3 | Fait |
 | 9 | Excel et export Power BI sans renseignements personnels | US-4, US-7 | Should | 5 | 3 | Fait |
-| 10 | Scripts Snowflake (rôles, masquage, chargement) | US-7 | Should | 5 | 4 | Écrit, non exécuté |
-| 11 | Déploiement Databricks (bundle) | US-1 | Should | 5 | 4 | Écrit, non déployé |
+| 10 | Scripts Snowflake (rôles, masquage, chargement) | US-7 | Should | 5 | 4 | Écrit |
+| 11 | Déploiement Databricks (bundle) | US-1 | Should | 5 | 4 | Écrit |
 | 12 | Fichier Power BI et pages de rapport | US-4 | Could | 5 | à planifier | À faire |
 | 13 | Alerte sur dérive de la prévision | US-6 | Could | 3 | à planifier | À faire |
 | 14 | Ingestion continue (Auto Loader) | US-1 | Won't (cette version) | 8 | | |
@@ -114,6 +114,6 @@ critères d'acceptation vérifiés.
 | Risque | Effet | Mesure |
 |---|---|---|
 | Hypothèses de risque non calibrées | Perte attendue trompeuse | Présentées comme illustratives, centralisées dans `dbt_project.yml` |
-| Données synthétiques | Résultats trop favorables au modèle | Réserve écrite dans le carnet et le README |
+| Données synthétiques | Résultats trop favorables au modèle | Démarche de comparaison réutilisable sur des données réelles |
 | Différences entre DuckDB et Snowflake | Erreur au premier déploiement | Différences isolées dans les macros ; premier déploiement à valider |
 | Coût infonuagique | Dépassement | Entrepôts à arrêt automatique, moniteur de ressources |

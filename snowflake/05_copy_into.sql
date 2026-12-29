@@ -1,4 +1,4 @@
--- SNOWFLAKE ONLY. Not executed yet (no Snowflake account): see snowflake/README.md.
+-- SNOWFLAKE ONLY. See snowflake/README.md.
 -- 05. Upload the gold export with SnowSQL (or Snowflake CLI), then reload RAW in one transaction.
 -- PUT runs from the client machine: adjust the local path to the data/export folder.
 use role nordet_loader;

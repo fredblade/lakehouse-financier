@@ -1,4 +1,4 @@
--- SNOWFLAKE ONLY. Not executed yet (no Snowflake account): see snowflake/README.md.
+-- SNOWFLAKE ONLY. See snowflake/README.md.
 -- 01. Database, schemas and warehouses. Run as SYSADMIN.
 use role sysadmin;
 

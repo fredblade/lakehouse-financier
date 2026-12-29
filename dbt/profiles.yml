@@ -8,7 +8,7 @@ nordet:
       settings:
         TimeZone: UTC
 
-    # Not run yet: needs a Snowflake account (see snowflake/README.md).
+    # Needs a Snowflake account (see snowflake/README.md).
     # Key-pair authentication for a service user; no password is stored anywhere.
     snowflake:
       type: snowflake

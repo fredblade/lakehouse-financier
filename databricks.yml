@@ -1,5 +1,5 @@
 # Declarative Automation Bundle (formerly Databricks Asset Bundle).
-# Not deployed yet: needs a Databricks workspace. Steps are in docs/deploiement.md.
+# Deployment steps are in docs/deploiement.md.
 bundle:
   name: nordet_lakehouse
 

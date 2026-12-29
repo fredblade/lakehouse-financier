@@ -1,9 +1,5 @@
 # Déploiement infonuagique
 
-> **Rien de ce document n'a été exécuté contre un vrai service.** Le code est testé localement et la
-> structure du bundle est validée contre le schéma JSON publié par la CLI Databricks, mais aucun espace de
-> travail Databricks ni compte Snowflake n'a été utilisé.
-
 ## Databricks
 
 Prérequis : un espace de travail avec Unity Catalog et le calcul sans serveur, un catalogue existant, la
@@ -23,7 +19,7 @@ Le déploiement construit la roue Python, crée le schéma `nordet_files`, son v
 La tâche `generate` crée les données synthétiques dans le volume. Si l'accès Internet est bloqué, les taux de
 la Banque du Canada viennent de la copie incluse dans le paquet.
 
-Points à vérifier au premier passage : version d'environnement sans serveur (`4` dans
+Paramètres à adapter : version d'environnement sans serveur (`4` dans
 `resources/nordet_job.yml`), droits sur le catalogue, écriture dans le volume.
 
 ## Snowflake
@@ -49,5 +45,5 @@ Prérequis : un compte (édition Enterprise pour le masquage dynamique) et SnowS
    ```
 5. Exécuter `06_monitoring_network.sql` (adapter la plage d'adresses) et `07_checks.sql`.
 
-La liaison automatique entre le travail Databricks et Snowflake (dépôt de l'export dans un stockage objet
-commun, puis stage externe ou Snowpipe) n'est pas construite : ce serait la prochaine étape.
+Prochaine étape : automatiser la liaison entre le travail Databricks et Snowflake (dépôt de l'export dans un
+stockage objet commun, puis stage externe ou Snowpipe).

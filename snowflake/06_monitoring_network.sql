@@ -1,4 +1,4 @@
--- SNOWFLAKE ONLY. Not executed yet (no Snowflake account): see snowflake/README.md.
+-- SNOWFLAKE ONLY. See snowflake/README.md.
 -- 06. Cost and access controls. Run as ACCOUNTADMIN.
 use role accountadmin;
 

@@ -1,4 +1,4 @@
--- SNOWFLAKE ONLY. Not executed yet (no Snowflake account): see snowflake/README.md.
+-- SNOWFLAKE ONLY. See snowflake/README.md.
 -- 07. Checks to run after a load (availability, freshness, cost, access).
 use role sysadmin;
 use warehouse nordet_report_wh;

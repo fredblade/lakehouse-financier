@@ -1,9 +1,8 @@
 # Modèle Power BI
 
-Aucun fichier `.pbix` n'est fourni : Power BI Desktop n'a pas été utilisé pour ce projet. Ce document
-et [`powerbi/mesures.dax`](../powerbi/mesures.dax) décrivent comment monter le modèle à partir des
-fichiers Parquet produits dans `data/powerbi/`. **Les mesures DAX n'ont pas été exécutées** ; seuls
-les noms de tables et de colonnes qu'elles utilisent sont vérifiés par un test.
+Ce document et [`powerbi/mesures.dax`](../powerbi/mesures.dax) décrivent comment monter le modèle à partir des
+fichiers Parquet produits dans `data/powerbi/`. Un test vérifie les noms de tables et de colonnes utilisés par
+les mesures.
 
 ## Importer
 

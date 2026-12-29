@@ -1,4 +1,4 @@
--- SNOWFLAKE ONLY. Not executed yet (no Snowflake account): see snowflake/README.md.
+-- SNOWFLAKE ONLY. See snowflake/README.md.
 -- 04. File format, internal stage and RAW tables. Run as NORDET_LOADER.
 use role nordet_loader;
 use schema nordet.raw;

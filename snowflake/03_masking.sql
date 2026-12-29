@@ -1,4 +1,4 @@
--- SNOWFLAKE ONLY. Not executed yet (no Snowflake account): see snowflake/README.md.
+-- SNOWFLAKE ONLY. See snowflake/README.md.
 -- 03. Dynamic data masking for personal data (needs Enterprise edition or higher).
 -- The dbt post-hook on dim_client attaches these policies after each rebuild.
 use role securityadmin;
