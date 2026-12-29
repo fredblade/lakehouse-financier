@@ -19,7 +19,7 @@ def load_series(db: duckdb.DuckDBPyConnection) -> tuple[pd.Series, set]:
     frame = db.execute(
         "select date_day, transaction_count from analytics.mart_daily_volume order by date_day"
     ).df()
-    series = frame.set_index(pd.DatetimeIndex(frame["date_day"]))["transaction_count"].asfreq("D")
+    series = frame.set_index(pd.DatetimeIndex(frame["date_day"]))["transaction_count"].asfreq("D", fill_value=0)
     holidays = {
         row[0] for row in db.execute("select date_day from core.dim_date where is_holiday").fetchall()
     }

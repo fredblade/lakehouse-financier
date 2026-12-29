@@ -58,7 +58,7 @@ def ridge_calendar(train: pd.Series, future: pd.DatetimeIndex, holidays: set) ->
     """Ridge regression on the log volume (effects are multiplicative)."""
     origin = train.index[0]
     model = RidgeCV(alphas=np.logspace(-3, 2, 20))
-    model.fit(calendar_features(train.index, origin, holidays), np.log(train))
+    model.fit(calendar_features(train.index, origin, holidays), np.log(train.clip(lower=1)))
     return np.exp(model.predict(calendar_features(future, origin, holidays)))
 
 
@@ -97,7 +97,7 @@ def metrics(results: pd.DataFrame, series: pd.Series, horizon: int = HORIZON, fo
         summary[name] = {
             "mae": round(mae, 2),
             "rmse": round(float(np.sqrt((error**2).mean())), 2),
-            "mape_pct": round(float((error.abs() / group["actual"]).mean() * 100), 2),
+            "mape_pct": round(float((error.abs() / group["actual"].clip(lower=1)).mean() * 100), 2),
             "mase": round(mae / float(scale), 3),
         }
     return summary
