@@ -33,8 +33,9 @@ def test_backtest_never_shows_the_future_to_a_model(monkeypatch):
 
 def test_models_recover_a_pure_weekly_pattern():
     series = _series()
-    summary = forecast.metrics(forecast.backtest(series, set(), folds=3), series.iloc[:-1] + 1, folds=3)
+    summary = forecast.metrics(forecast.backtest(series, set(), folds=3), series, folds=3)
     assert all(model["mape_pct"] < 2 for model in summary.values())
+    assert all(model["mase"] is None for model in summary.values())  # naive error is zero
 
 
 def test_forecast_returns_an_interval_around_the_prediction():

@@ -98,7 +98,8 @@ def metrics(results: pd.DataFrame, series: pd.Series, horizon: int = HORIZON, fo
             "mae": round(mae, 2),
             "rmse": round(float(np.sqrt((error**2).mean())), 2),
             "mape_pct": round(float((error.abs() / group["actual"].clip(lower=1)).mean() * 100), 2),
-            "mase": round(mae / float(scale), 3),
+            # Undefined when the history is perfectly periodic.
+            "mase": round(mae / float(scale), 3) if scale > 0 else None,
         }
     return summary
 
