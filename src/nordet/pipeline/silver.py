@@ -98,16 +98,18 @@ def load_entity(lake: Lakehouse, batch: Batch, entity: Entity) -> dict:
     keys = list(entity.key)
     valid_count, unique_count = valid.count(), unique.count()
     unchanged = updated = 0
+    new_rows = unique
     if lake.exists("silver", target):
         existing = lake.read("silver", target).select(*keys, F.col("_row_hash").alias("_old_hash"))
         matched = unique.join(existing, keys, "inner")
+        new_rows = unique.join(existing, keys, "left_anti")
         totals = matched.agg(
             F.sum((F.col("_row_hash") == F.col("_old_hash")).cast("int")),
             F.sum((F.col("_row_hash") != F.col("_old_hash")).cast("int")),
         ).first()
         unchanged, updated = totals[0] or 0, totals[1] or 0
 
-    late = unique.where("is_late").count() if entity.name == "transactions" else 0
+    late = new_rows.where("is_late").count() if entity.name == "transactions" else 0
     lake.upsert(unique, "silver", target, keys)
     if entity.name == "clients":
         refresh_client_history(lake, batch.batch_id)
