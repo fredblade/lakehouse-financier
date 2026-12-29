@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+import subprocess
+import sys
 from pathlib import Path
 
 import duckdb
@@ -30,19 +32,18 @@ def load_export(paths: Paths) -> dict[str, int]:
 
 
 def run_dbt(paths: Paths, command: str = "build") -> None:
-    from dbt.cli.main import dbtRunner
-
-    os.environ["NORDET_DUCKDB"] = paths.warehouse.as_posix()
+    """dbt runs in its own process: its DuckDB connection is closed when it ends."""
     target = paths.root / "dbt_target"
-    result = dbtRunner().invoke(
+    subprocess.run(
         [
+            sys.executable, "-m", "dbt.cli.main",
             command,
             "--project-dir", str(DBT_DIR),
             "--profiles-dir", str(DBT_DIR),
             "--target", "dev",
             "--target-path", str(target),
             "--log-path", str(target / "logs"),
-        ]
+        ],
+        check=True,
+        env={**os.environ, "NORDET_DUCKDB": paths.warehouse.as_posix()},
     )
-    if not result.success:
-        raise RuntimeError(f"dbt {command} failed: {result.exception or 'see the log above'}")
