@@ -8,6 +8,7 @@ from pyspark.sql import functions as F
 from nordet.config import Batch
 from nordet.pipeline.entities import ENTITY_SPECS, Entity
 from nordet.pipeline.scd2 import refresh_client_history
+from nordet.spark import on_databricks
 from nordet.storage import Lakehouse
 
 CORRUPT = "_corrupt_record"
@@ -62,14 +63,30 @@ def _target_table(entity: Entity) -> str:
     return "client_events" if entity.name == "clients" else entity.name
 
 
+def _existing_hashes(lake: Lakehouse, target: str, keys: list[str], rows: DataFrame) -> DataFrame:
+    """Add ``_old_hash``: the content already stored under the same key (null for a new record)."""
+    if not lake.exists("silver", target):
+        return rows.withColumn("_old_hash", F.lit(None).cast("string"))
+    existing = lake.read("silver", target).select(*keys, F.col("_row_hash").alias("_old_hash"))
+    return rows.join(existing, keys, "left")
+
+
 def load_entity(lake: Lakehouse, batch: Batch, entity: Entity) -> dict:
     bronze = lake.read("bronze", entity.name).where(F.col("_batch_id") == batch.batch_id)
     checked = _validate(lake, _parse(bronze, entity), entity, batch)
+    # The checked rows feed several actions. Caching is not supported on Databricks serverless
+    # compute, so it is only used locally.
+    cache = not on_databricks()
+    if cache:
+        checked = checked.persist()
 
+    reason = F.get(F.col("reasons"), 0)
+    outcomes = {row["reason"]: row["rows"] for row in _count_by(checked, reason)}
+    by_reason = {code: rows for code, rows in outcomes.items() if code is not None}
     rejected = checked.where(F.size("reasons") > 0).select(
         F.lit(entity.name).alias("entity"),
         "_batch_id",
-        F.col("reasons")[0].alias("reason"),
+        reason.alias("reason"),
         "reasons",
         "raw",
         "_record_hash",
@@ -81,41 +98,32 @@ def load_entity(lake: Lakehouse, batch: Batch, entity: Entity) -> dict:
         "quarantine",
         replace_where=f"entity = '{entity.name}' AND _batch_id = '{batch.batch_id}'",
     )
-    by_reason = {
-        row["reason"]: row["count"]
-        for row in lake.read("silver", "quarantine")
-        .where((F.col("entity") == entity.name) & (F.col("_batch_id") == batch.batch_id))
-        .groupBy("reason")
-        .count()
-        .collect()
-    }
 
     valid = _typed_rows(checked.where(F.size("reasons") == 0), entity, batch)
     newest = Window.partitionBy(*entity.key).orderBy(F.col("_row_hash"))
     unique = valid.withColumn("_rank", F.row_number().over(newest)).where("_rank = 1").drop("_rank")
 
+    # Compare with what is stored *before* merging, in a single pass.
     target = _target_table(entity)
     keys = list(entity.key)
-    valid_count, unique_count = valid.count(), unique.count()
-    unchanged = updated = 0
-    new_rows = unique
-    if lake.exists("silver", target):
-        existing = lake.read("silver", target).select(*keys, F.col("_row_hash").alias("_old_hash"))
-        matched = unique.join(existing, keys, "inner")
-        new_rows = unique.join(existing, keys, "left_anti")
-        totals = matched.agg(
-            F.sum((F.col("_row_hash") == F.col("_old_hash")).cast("int")),
-            F.sum((F.col("_row_hash") != F.col("_old_hash")).cast("int")),
-        ).first()
-        unchanged, updated = totals[0] or 0, totals[1] or 0
+    compared = _existing_hashes(lake, target, keys, unique)
+    is_new = F.col("_old_hash").isNull()
+    late = F.col("is_late") if entity.name == "transactions" else F.lit(False)
+    totals = compared.agg(
+        F.count(F.lit(1)),
+        F.count_if(~is_new & (F.col("_old_hash") == F.col("_row_hash"))),
+        F.count_if(~is_new & (F.col("_old_hash") != F.col("_row_hash"))),
+        F.count_if(is_new & late),
+    ).first()
+    unique_count, unchanged, updated, late_count = totals[0], totals[1], totals[2], totals[3]
 
-    late = new_rows.where("is_late").count() if entity.name == "transactions" else 0
     lake.upsert(unique, "silver", target, keys)
     if entity.name == "clients":
         refresh_client_history(lake, batch.batch_id)
 
+    valid_count = outcomes.get(None, 0)
     stats = {
-        "read": bronze.count(),
+        "read": sum(outcomes.values()),
         "rejected": sum(by_reason.values()),
         "rejected_by_reason": dict(sorted(by_reason.items())),
         "duplicates": (valid_count - unique_count) + unchanged,
@@ -123,8 +131,14 @@ def load_entity(lake: Lakehouse, batch: Batch, entity: Entity) -> dict:
         "updated": updated,
     }
     if entity.name == "transactions":
-        stats["late"] = late
+        stats["late"] = late_count
+    if cache:
+        checked.unpersist()
     return stats
+
+
+def _count_by(frame: DataFrame, column) -> list:
+    return frame.groupBy(column.alias("reason")).agg(F.count(F.lit(1)).alias("rows")).collect()
 
 
 def transform(lake: Lakehouse, batch: Batch) -> dict[str, dict]:

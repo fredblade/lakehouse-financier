@@ -6,5 +6,11 @@ services:
     image: lakehouse-financier:local
     volumes:
       - .:/app
+      - lakehouse:/lakehouse
     environment:
       NORDET_DATA_DIR: /app/data
+      # Delta writes many small files: a named volume is much faster than the Windows folder.
+      NORDET_LAKEHOUSE_DIR: /lakehouse
+
+volumes:
+  lakehouse:

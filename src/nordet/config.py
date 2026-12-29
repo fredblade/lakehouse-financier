@@ -43,6 +43,8 @@ def batch_by_id(batch_id: str) -> Batch:
 @dataclass(frozen=True)
 class Paths:
     root: Path
+    # Delta writes many small files, which is slow on a Windows bind mount: they can live elsewhere.
+    lakehouse_dir: Path | None = None
 
     @property
     def landing(self) -> Path:
@@ -50,7 +52,7 @@ class Paths:
 
     @property
     def lakehouse(self) -> Path:
-        return self.root / "lakehouse"
+        return self.lakehouse_dir or self.root / "lakehouse"
 
     @property
     def export(self) -> Path:
@@ -71,4 +73,6 @@ class Paths:
 
 
 def default_paths() -> Paths:
-    return Paths(Path(os.environ.get("NORDET_DATA_DIR", "data")).resolve())
+    lakehouse = os.environ.get("NORDET_LAKEHOUSE_DIR")
+    root = Path(os.environ.get("NORDET_DATA_DIR", "data")).resolve()
+    return Paths(root, Path(lakehouse) if lakehouse else None)

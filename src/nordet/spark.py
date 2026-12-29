@@ -19,13 +19,13 @@ def get_spark(app_name: str = "nordet") -> SparkSession:
 
     builder = (
         SparkSession.builder.appName(app_name)
-        .master(os.environ.get("NORDET_SPARK_MASTER", "local[4]"))
+        .master(os.environ.get("NORDET_SPARK_MASTER", "local[2]"))
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
         .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
         .config("spark.sql.session.timeZone", "UTC")
-        .config("spark.sql.shuffle.partitions", "8")
+        .config("spark.sql.shuffle.partitions", "4")
         .config("spark.databricks.delta.snapshotPartitions", "2")
-        .config("spark.driver.memory", os.environ.get("NORDET_DRIVER_MEMORY", "3g"))
+        .config("spark.driver.memory", os.environ.get("NORDET_DRIVER_MEMORY", "2g"))
         .config("spark.ui.enabled", "false")
         .config("spark.ui.showConsoleProgress", "false")
     )
