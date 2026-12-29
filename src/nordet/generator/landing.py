@@ -17,6 +17,17 @@ from nordet.config import BATCHES, Batch
 from nordet.generator.world import World
 
 ENTITIES = ("clients", "accounts", "loans", "transactions", "loan_snapshots")
+CSV_FIELDS = {
+    "clients": (
+        "client_id", "first_name", "last_name", "email", "birth_date", "city", "region",
+        "segment", "risk_rating", "client_since", "updated_at",
+    ),
+    "accounts": ("account_id", "client_id", "account_type", "currency", "opened_date"),
+    "loans": (
+        "loan_id", "client_id", "product", "principal", "annual_rate", "term_months", "origination_date",
+    ),
+    "loan_snapshots": ("loan_id", "snapshot_month", "balance", "days_past_due"),
+}
 
 
 def _batch_of(day_iso: str) -> int:
@@ -104,7 +115,9 @@ def inject_problems(batches: list[dict], late: list[Counter], seed: int) -> list
             for row in rng.sample(previous_transactions, k=min(25, len(previous_transactions))):
                 transactions.append(json.dumps(row, ensure_ascii=False))
                 expected["transactions"]["duplicate"] += 1
-        previous_transactions = good
+        # Only recent rows get re-sent: older ones would be rejected as too late instead.
+        recent = (batch.end - timedelta(days=20)).isoformat()
+        previous_transactions = [row for row in good if row["posted_at"][:10] >= recent]
         rng.shuffle(transactions)
         content["transactions"] = transactions
 
@@ -148,11 +161,10 @@ def inject_problems(batches: list[dict], late: list[Counter], seed: int) -> list
     return manifest
 
 
-def _write_csv(path: Path, rows: list[dict]) -> None:
+def _write_csv(path: Path, fields: tuple[str, ...], rows: list[dict]) -> None:
     with path.open("w", newline="", encoding="utf-8") as handle:
-        if not rows:
-            return
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        # The header is written even for an empty delivery, so readers always find the columns.
+        writer = csv.DictWriter(handle, fieldnames=list(fields))
         writer.writeheader()
         writer.writerows(rows)
 
@@ -164,8 +176,8 @@ def write_landing(world: World, landing: Path, seed: int = 42) -> list[dict]:
     for batch, content in zip(BATCHES, batches, strict=True):
         folder = landing / batch.batch_id
         folder.mkdir(parents=True, exist_ok=True)
-        for entity in ("clients", "accounts", "loans", "loan_snapshots"):
-            _write_csv(folder / f"{entity}.csv", content[entity])
+        for entity, fields in CSV_FIELDS.items():
+            _write_csv(folder / f"{entity}.csv", fields, content[entity])
         (folder / "transactions.jsonl").write_text(
             "\n".join(content["transactions"]) + "\n", encoding="utf-8", newline="\n"
         )
