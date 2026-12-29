@@ -1,0 +1,87 @@
+version: 2
+
+models:
+  - name: dim_date
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+
+  - name: dim_client
+    description: Client dimension, type 2. Contains personal data (masked in Snowflake).
+    columns:
+      - name: client_key
+        data_tests: [unique, not_null]
+      - name: client_id
+        data_tests: [not_null]
+      - name: risk_rating
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["A", "B", "C", "D", "E"]
+
+  - name: dim_account
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+      - name: account_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["cheques", "epargne", "carte_credit"]
+
+  - name: dim_loan
+    columns:
+      - name: loan_id
+        data_tests: [unique, not_null]
+
+  - name: fct_transaction
+    columns:
+      - name: transaction_id
+        data_tests: [unique, not_null]
+      - name: client_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_client')
+                field: client_key
+      - name: account_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_account')
+                field: account_id
+      - name: date_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: amount_cad
+        data_tests: [not_null]
+
+  - name: fct_loan_monthly
+    columns:
+      - name: loan_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_loan')
+                field: loan_id
+      - name: client_key
+        data_tests: [not_null]
+      - name: funding_cost
+        data_tests: [not_null]
+
+unit_tests:
+  - name: first_client_version_starts_on_joining_day
+    model: dim_client
+    given:
+      - input: ref('stg_clients')
+        rows:
+          - {client_key: k1, client_id: c1, client_since: "2024-01-05", valid_from: "2024-01-05 08:00:00"}
+          - {client_key: k2, client_id: c1, client_since: "2024-01-05", valid_from: "2024-06-01 09:30:00"}
+    expect:
+      rows:
+        - {client_key: k1, version_number: 1, valid_from: "2024-01-05 00:00:00"}
+        - {client_key: k2, version_number: 2, valid_from: "2024-06-01 09:30:00"}
